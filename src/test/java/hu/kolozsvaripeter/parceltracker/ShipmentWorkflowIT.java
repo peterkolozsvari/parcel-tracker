@@ -112,6 +112,41 @@ class ShipmentWorkflowIT {
         assertEquals(7, jdbc.queryForObject("SELECT count(*) FROM tracking_events WHERE shipment_id = ?", Integer.class, id));
     }
 
+    @Test void anonymousTrackingExposesOnlyStatusAndDates() throws Exception {
+        User sender = seed("sender", Role.CUSTOMER), admin = seed("admin", Role.ADMIN), courier = seed("courier", Role.COURIER);
+        Client customer = login(sender), management = login(admin), delivery = login(courier), anonymous = new Client();
+        var created = customer.mutate("POST", "/api/shipments", shipment(sender.getId(), "Private Receiver"), 201);
+        long id = created.path("id").asLong();
+        String number = created.path("trackingNumber").asText();
+        management.mutate("PATCH", "/api/shipments/" + id + "/courier", Map.of("courierId", courier.getId()), 204);
+        delivery.mutate("PATCH", "/api/shipments/" + id + "/status",
+            Map.of("status", "PICKED_UP", "description", "Private internal instructions"), 204);
+        var result = anonymous.get("/api/tracking/" + number.toLowerCase(Locale.ROOT), 200);
+        assertEquals(3, result.size());
+        assertEquals(number, result.path("trackingNumber").asText());
+        assertEquals("PICKED_UP", result.path("status").asText());
+        assertEquals(3, result.path("events").size());
+        assertEquals("REGISTERED", result.path("events").get(0).path("status").asText());
+        assertEquals("PICKED_UP", result.path("events").get(2).path("status").asText());
+        java.time.OffsetDateTime previous = null;
+        for (var event : result.path("events")) {
+            assertEquals(2, event.size());
+            assertTrue(event.has("status"));
+            var time = java.time.OffsetDateTime.parse(event.path("occurredAt").asText());
+            if (previous != null) assertFalse(time.isBefore(previous));
+            previous = time;
+        }
+        for (String secret : List.of("Private Receiver", "Private internal instructions", "Pickup street", "Delivery street", "Books", sender.getEmail())) {
+            assertFalse(result.toString().contains(secret));
+        }
+        anonymous.get("/api/shipments/" + id, 401);
+        anonymous.get("/api/shipments/tracking/" + number, 401);
+        anonymous.get("/api/shipments/" + id + "/tracking-events", 401);
+        anonymous.get("/api/tracking/invalid", 400);
+        String missing = number.equals("AAAAAAAAAA") ? "BBBBBBBBBB" : "AAAAAAAAAA";
+        anonymous.get("/api/tracking/" + missing, 404);
+    }
+
     @Test void pagingFilteringAndSavedAddressSnapshot() throws Exception {
         User sender = seed("sender", Role.CUSTOMER); Client customer = login(sender);
         var address = address("Saved street");

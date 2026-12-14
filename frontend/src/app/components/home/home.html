@@ -108,6 +108,15 @@
     </div>
   </section>
 
+  <section class="home-tracking" aria-labelledby="home-tracking-title">
+    <div>
+      <p class="eyebrow">{{ 'VÁROD A CSOMAGOD?' | translate }}</p>
+      <h2 id="home-tracking-title">{{ 'Csomagkövetés' | translate }}</h2>
+      <p>{{ 'A követési szám elég. Bejelentkezés nem szükséges.' | translate }}</p>
+    </div>
+    <app-tracking-search />
+  </section>
+
   <section class="quick-actions" [attr.aria-label]="'Gyors ügyintézés' | translate">
     <a class="quick-card" routerLink="/shipments/new">
       <span class="card-symbol" aria-hidden="true">↗</span>
