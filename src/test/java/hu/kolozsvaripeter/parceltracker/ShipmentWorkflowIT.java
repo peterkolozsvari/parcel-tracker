@@ -23,7 +23,7 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Real HTTP, cookies, Spring Security, JPA and Flyway against an isolated PostgreSQL schema. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"app.notifications.enabled=false"})
 class ShipmentWorkflowIT {
     static final String URL = System.getenv().getOrDefault("POSTGRES_TEST_URL", "jdbc:postgresql://localhost:55432/parcel_tracker_test");
     static final String DB_USER = System.getenv().getOrDefault("POSTGRES_TEST_USER", "postgres");
@@ -35,7 +35,19 @@ class ShipmentWorkflowIT {
     @Autowired UserRepository users;
     @Autowired PasswordEncoder encoder;
     @Autowired JdbcTemplate jdbc;
+    @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
     @Autowired hu.kolozsvaripeter.parceltracker.service.ShipmentService shipments;
+    @Autowired hu.kolozsvaripeter.parceltracker.notification.EmailDispatcher emailDispatcher;
+    @Autowired org.springframework.mail.javamail.JavaMailSender mailSender;
+
+    @org.springframework.boot.test.context.TestConfiguration(proxyBeanMethods = false)
+    static class MailConfig {
+        @org.springframework.context.annotation.Bean
+        @org.springframework.context.annotation.Primary
+        org.springframework.mail.javamail.JavaMailSender mailSender() {
+            return org.mockito.Mockito.mock(org.springframework.mail.javamail.JavaMailSender.class);
+        }
+    }
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry properties) {
@@ -52,7 +64,10 @@ class ShipmentWorkflowIT {
     }
 
     @BeforeEach void resetData() {
-        jdbc.execute("TRUNCATE TABLE tracking_events, parcels, shipments, users, addresses RESTART IDENTITY CASCADE");
+        jdbc.execute("TRUNCATE TABLE email_outbox, tracking_events, parcels, shipments, users, addresses RESTART IDENTITY CASCADE");
+        org.mockito.Mockito.reset(mailSender);
+        org.mockito.Mockito.when(mailSender.createMimeMessage()).thenAnswer(invocation ->
+            new jakarta.mail.internet.MimeMessage(jakarta.mail.Session.getInstance(new Properties())));
     }
 
     @AfterAll static void removeTestSchema() throws Exception {
@@ -63,7 +78,7 @@ class ShipmentWorkflowIT {
     }
 
     @Test void migrationsAndRegistrationLoginLogout() throws Exception {
-        assertEquals(5, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class));
+        assertEquals(6, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class));
         Client client = new Client();
         var command = Map.of("fullName", "Registered User", "email", "register@example.test", "password", PASSWORD);
         client.mutate("POST", "/api/users", command, 201);
@@ -76,6 +91,90 @@ class ShipmentWorkflowIT {
         assertEquals(stored.getId().longValue(), client.get("/api/auth/me", 200).path("id").asLong());
         client.mutate("POST", "/api/auth/logout", Map.of(), 204);
         client.get("/api/auth/me", 401);
+    }
+
+    @Test void registrationAndShipmentEmailsAreQueuedOnlyForCommittedOperations() throws Exception {
+        Client customer = new Client();
+        var registration = Map.of("fullName", "New Customer", "email", "new@example.test", "password", PASSWORD);
+        customer.mutate("POST", "/api/users", registration, 201);
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM email_outbox", Integer.class));
+        customer.mutate("POST", "/api/users", registration, 409);
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM email_outbox", Integer.class));
+        assertFalse(jdbc.queryForObject("SELECT body FROM email_outbox", String.class).contains(PASSWORD));
+        org.mockito.Mockito.verifyNoInteractions(mailSender);
+        assertTrue(emailDispatcher.dispatchNext());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM email_outbox WHERE sent_at IS NOT NULL", Integer.class));
+        customer.login("new@example.test");
+        long senderId = users.findByEmailIgnoreCase("new@example.test").orElseThrow().getId();
+        var created = customer.mutate("POST", "/api/shipments", shipment(senderId, "Receiver"), 201);
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM email_outbox", Integer.class));
+        assertEquals("new@example.test", jdbc.queryForObject("SELECT recipient FROM email_outbox WHERE sent_at IS NULL", String.class));
+        String body = jdbc.queryForObject("SELECT body FROM email_outbox WHERE sent_at IS NULL", String.class);
+        assertTrue(body.contains(created.path("trackingNumber").asText()));
+        assertTrue(body.contains("/tracking/" + created.path("trackingNumber").asText()));
+        assertTrue(body.contains("Receiver"));
+        org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException("Simulated SMTP outage"))
+            .when(mailSender).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+        assertTrue(emailDispatcher.dispatchNext());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM shipments", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT attempts FROM email_outbox WHERE sent_at IS NULL", Integer.class));
+        assertFalse(emailDispatcher.dispatchNext()); // Retry is delayed.
+        for (int attempt = 2; attempt <= 5; attempt++) {
+            jdbc.update("UPDATE email_outbox SET next_attempt_at = CURRENT_TIMESTAMP - INTERVAL '1 second' WHERE sent_at IS NULL");
+            assertTrue(emailDispatcher.dispatchNext());
+        }
+        assertEquals(5, jdbc.queryForObject("SELECT attempts FROM email_outbox WHERE sent_at IS NULL", Integer.class));
+        assertFalse(emailDispatcher.dispatchNext()); // Exhausted rows are retained for inspection, not retried forever.
+    }
+
+    @Test void failedEmailIsDeliveredWhenSmtpRecovers() throws Exception {
+        new Client().mutate("POST", "/api/users", Map.of("fullName", "New User", "email", "new@example.test", "password", PASSWORD), 201);
+        org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException("Temporary failure"))
+            .doNothing().when(mailSender).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+        assertTrue(emailDispatcher.dispatchNext());
+        jdbc.update("UPDATE email_outbox SET next_attempt_at = CURRENT_TIMESTAMP - INTERVAL '1 second'");
+        assertTrue(emailDispatcher.dispatchNext());
+        assertEquals(2, jdbc.queryForObject("SELECT attempts FROM email_outbox", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM email_outbox WHERE sent_at IS NOT NULL", Integer.class));
+        assertFalse(emailDispatcher.dispatchNext());
+        org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.times(2)).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+    }
+
+    @Test void concurrentWorkersCannotSendTheSameQueuedMessage() throws Exception {
+        new Client().mutate("POST", "/api/users", Map.of("fullName", "New User", "email", "new@example.test", "password", PASSWORD), 201);
+        var sending = new java.util.concurrent.CountDownLatch(1);
+        var release = new java.util.concurrent.CountDownLatch(1);
+        org.mockito.Mockito.doAnswer(invocation -> {
+            sending.countDown();
+            assertTrue(release.await(10, java.util.concurrent.TimeUnit.SECONDS));
+            return null;
+        }).when(mailSender).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+        try (var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var first = pool.submit(() -> emailDispatcher.dispatchNext());
+            try {
+                assertTrue(sending.await(10, java.util.concurrent.TimeUnit.SECONDS));
+                assertFalse(emailDispatcher.dispatchNext());
+            } finally { release.countDown(); }
+            assertTrue(first.get(10, java.util.concurrent.TimeUnit.SECONDS));
+        }
+        org.mockito.Mockito.verify(mailSender).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+        assertEquals(1, jdbc.queryForObject("SELECT attempts FROM email_outbox", Integer.class));
+    }
+
+    @Test void transactionRollbackRemovesPendingNotification() {
+        User sender = seed("sender", Role.CUSTOMER);
+        var transaction = new org.springframework.transaction.support.TransactionTemplate(
+            transactionManager);
+        assertThrows(IllegalStateException.class, () -> transaction.executeWithoutResult(status -> {
+            var address = new hu.kolozsvaripeter.parceltracker.dto.incoming.CreateAddressDto("Hungary", "1211", "Budapest", "Street", "1", null);
+            var parcel = new hu.kolozsvaripeter.parceltracker.dto.incoming.CreateParcelDto(new java.math.BigDecimal("1.25"), "Books", false);
+            shipments.createShipment(new hu.kolozsvaripeter.parceltracker.dto.incoming.CreateShipmentDto(sender.getId(), address, "Receiver", address, List.of(parcel)), sender.getEmail());
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM email_outbox", Integer.class));
+            throw new IllegalStateException("Force rollback after notification was queued");
+        }));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM email_outbox", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM shipments", Integer.class));
+        org.mockito.Mockito.verifyNoInteractions(mailSender);
     }
 
     @Test void completeShipmentLifecyclePersistsHistoryAndProtectsOwnership() throws Exception {
@@ -185,6 +284,7 @@ class ShipmentWorkflowIT {
         assertEquals("VALIDATION_ERROR",failure.path("errorCode").asText());
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM shipments",Integer.class));
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM addresses",Integer.class));
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM email_outbox",Integer.class));
         customer.send("POST","/api/shipments",shipment(sender.getId(),"No token"),null,null,403);
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM shipments",Integer.class));
     }

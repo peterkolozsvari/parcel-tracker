@@ -93,3 +93,10 @@ npm run build
 Indításkor a Flyway futtatja a még nem alkalmazott migrációkat, a Hibernate pedig ellenőrzi a sémát (`ddl-auto: validate`). Már lefutott migrációt ne szerkessz: új változtatáshoz új, következő verziójú fájlt készíts. A V2 és V3 szándékosan megőrzött, üres történeti migráció; utólagos kitöltésük checksum-hibát okozna. A séma módosításait a V4 és V5 tartalmazza.
 
 Az alkalmazás jelenleg helyi fejlesztési/bemutató konfigurációt tartalmaz. Az éles üzemhez hiányzó lépéseket a végső ellenőrzés dokumentuma sorolja fel.
+
+## Email notifications
+
+Successful registration and shipment creation queue confirmation emails. See
+[SMTP setup, Gmail application passwords and retry behavior](docs/email-notifications.md).
+The optional `mail` profile enables real SMTP delivery; credentials stay in backend
+environment variables. Flyway applies `V6__create_email_outbox.sql` on startup.

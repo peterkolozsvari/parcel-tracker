@@ -32,8 +32,8 @@ class OperationsAccessServiceTest {
 
     @BeforeEach
     void setUp() {
-        shipmentService = new ShipmentService(users, addresses, shipments, parcels, events);
-        userService = new UserService(users, mock(PasswordEncoder.class), addresses);
+        shipmentService = new ShipmentService(users, addresses, shipments, parcels, events, mock(hu.kolozsvaripeter.parceltracker.notification.NotificationService.class));
+        userService = new UserService(users, mock(PasswordEncoder.class), addresses, mock(hu.kolozsvaripeter.parceltracker.notification.NotificationService.class));
     }
 
     private User viewer(Role role, boolean active) {

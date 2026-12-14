@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import hu.kolozsvaripeter.parceltracker.notification.NotificationService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
@@ -31,14 +32,16 @@ public class ShipmentService {
     private final ShipmentRepository shipmentRepository;
     private final ParcelRepository parcelRepository;
     private final TrackingEventRepository trackingEventRepository;
+    private final NotificationService notifications;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public ShipmentService(UserRepository userRepository, AddressRepository addressRepository, ShipmentRepository shipmentRepository, ParcelRepository parcelRepository, TrackingEventRepository trackingEventRepository) {
+    public ShipmentService(UserRepository userRepository, AddressRepository addressRepository, ShipmentRepository shipmentRepository, ParcelRepository parcelRepository, TrackingEventRepository trackingEventRepository, NotificationService notifications) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
         this.shipmentRepository = shipmentRepository;
         this.parcelRepository = parcelRepository;
         this.trackingEventRepository = trackingEventRepository;
+        this.notifications = notifications;
     }
 
 
@@ -55,6 +58,7 @@ public class ShipmentService {
 
         saveParcels(command.parcels(), shipment);
         saveInitialTrackingEvent(shipment, sender);
+        notifications.shipmentCreated(sender.getEmail(), sender.getFullName(), shipment.getTrackingNumber(), command);
 
         return new CreateShipmentResponseDto(shipment.getId(), shipment.getTrackingNumber());
     }
