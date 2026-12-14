@@ -124,14 +124,6 @@
   color: var(--text-muted);
   font-size: 0.9rem;
 }
-.privacy-note {
-  margin: 1.5rem 0 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-  line-height: 1.6;
-  color: var(--text-muted);
-}
 .retry-button {
   min-height: 44px;
   padding: 0.65rem 1rem;

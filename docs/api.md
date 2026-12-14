@@ -28,7 +28,7 @@ Alapcím helyi futtatáskor: `http://localhost:8080/api`. Az azonosítók egész
 
 Minden POST/PATCH kéréshez CSRF-token kell, a regisztrációhoz és loginhoz is. A böngészős kliensnek cookie-val kell küldenie a kéréseket. A Swagger nem kap automatikusan kitöltött CSRF-fejlécet minden műveletnél; az Angular kliens ezt a `csrf.service.ts` segítségével végzi.
 
-A követési szám szerinti lekérdezés sem nyilvános, mert személyes adatokat tartalmaz. A kijelentkezési végpontot a Spring Security kezeli; ismételt, érvényes CSRF-tokenes kijelentkezés nem igényel külön aktív felhasználót.
+A `/shipments/tracking/{trackingNumber}` részletes lekérdezés bejelentkezést igényel, mert személyes adatokat tartalmaz. A külön `/tracking/{trackingNumber}` nyilvános végpont csak állapotot és időpontokat ad vissza. A kijelentkezési végpontot a Spring Security kezeli; ismételt, érvényes CSRF-tokenes kijelentkezés nem igényel külön aktív felhasználót.
 
 ## Listák
 

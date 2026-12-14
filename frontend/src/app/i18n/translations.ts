@@ -13,7 +13,6 @@ export const EN_TRANSLATIONS: Readonly<Record<string, string>> = {
   "Küldemény állapota": "Shipment status",
   "A csomag útja": "Parcel journey",
   "Ehhez a küldeményhez még nincs megjeleníthető állapottörténet.": "There is no tracking history for this shipment yet.",
-  "A személyes adatok és belső megjegyzések ezen az oldalon nem jelennek meg.": "Personal information and internal notes are not displayed on this page.",
   "VÁROD A CSOMAGOD?": "EXPECTING A PARCEL?",
   "A követési szám elég. Bejelentkezés nem szükséges.": "All you need is the tracking number. No sign-in required.",
 

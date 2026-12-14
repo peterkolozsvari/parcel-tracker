@@ -36,7 +36,7 @@ Ezeket a lépéseket a tényleges helyi alkalmazásban kell kipróbálni. A doku
 | Profil | Email- és jelszóváltoztatás, jelszó-visszaállítás, valamint mentett cím teljes törlése nincs elkészítve. |
 | Futárkezelés | Meglévő küldeményen futárcsere még nincs. Futár inaktiválása vagy szerepkörének elvétele előtt ellenőrizni kell a folyamatban lévő küldeményeit; az admin a megengedett státuszváltásokat továbbra is elvégezheti. |
 | Első admin | Regisztrációból mindig ügyfél lesz; első adminhoz fejlesztői adatbázis-beállítás kell. Nincs alapértelmezett adminjelszó. |
-| Nyilvános követés | A követési szám alapján elérhető részletek hitelesítést és jogosultságot igényelnek. Személyes adatokat nem tartalmazó nyilvános követőoldal külön funkció lehet. |
+| Nyilvános követés | A `/tracking` oldalon bejelentkezés nélkül lekérdezhető a státusz és az időrendi állapottörténet. A személyes adatokat tartalmazó részletek továbbra is hitelesítést és jogosultságot igényelnek. |
 | Email | Feladási/megerősítő email nincs bekötve. |
 | Biztonsági üzemeltetés | Éles konfigurációhoz HTTPS, környezetből kezelt jelszavak, megfelelő cookie-/session-beállítások, éles CORS-originlista és a Swagger elérhetőségének eldöntése szükséges. Belépési próbálkozások korlátozása külön feladat. |
 | Session | Újraindítás után az alapértelmezett memóriabeli sessionök elvesznek. Több backendpéldányhoz közös sessiontár vagy megfelelő üzemeltetési terv kell. |
