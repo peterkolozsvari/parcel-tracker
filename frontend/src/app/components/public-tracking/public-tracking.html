@@ -1,0 +1,55 @@
+<main class="tracking-page container">
+  <a class="back-link" routerLink="/home">← {{ 'Vissza a főoldalra' | translate }}</a>
+  <header class="tracking-heading">
+    <p class="eyebrow">PARCELTRACKER</p>
+    <h1>{{ 'Csomagkövetés' | translate }}</h1>
+    <p>{{ 'Nézd meg, hol tart a csomagod. Bejelentkezés nélkül is.' | translate }}</p>
+  </header>
+  <section class="search-panel" [attr.aria-label]="'Küldemény keresése' | translate">
+    <app-tracking-search [initialValue]="trackingNumber()" />
+  </section>
+  @if (state().loading) {
+    <p class="state-panel" role="status">{{ 'Követési adatok betöltése…' | translate }}</p>
+  } @else if (state().error) {
+    <section class="state-panel" role="alert">
+      <h2>{{ 'A keresés nem sikerült' | translate }}</h2>
+      <p>{{ state().error | translate }}</p>
+      <button type="button" class="retry-button" (click)="retry()">
+        {{ 'Újrapróbálás' | translate }}
+      </button>
+    </section>
+  } @else if (state().result; as result) {
+    <section
+      class="tracking-result"
+      [attr.aria-label]="'Küldemény állapota' | translate"
+      aria-live="polite"
+    >
+      <div class="result-summary">
+        <div>
+          <p class="eyebrow">{{ 'Követési szám' | translate }}</p>
+          <h2>{{ result.trackingNumber }}</h2>
+        </div>
+        <span class="status-badge" [attr.data-status]="result.status">{{
+          statusLabels[result.status] | translate
+        }}</span>
+      </div>
+      <h3>{{ 'A csomag útja' | translate }}</h3>
+      @if (result.events.length) {
+        <ol class="tracking-timeline">
+          @for (event of result.events; track $index; let last = $last) {
+            <li [class.latest]="last">
+              <h4>{{ statusLabels[event.status] | translate }}</h4>
+              <time [attr.datetime]="event.occurredAt">{{
+                event.occurredAt | date: 'yyyy.MM.dd. HH:mm'
+              }}</time>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="empty-history">
+          {{ 'Ehhez a küldeményhez még nincs megjeleníthető állapottörténet.' | translate }}
+        </p>
+      }
+    </section>
+  }
+</main>

@@ -51,6 +51,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/assistant").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/tracking/*").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/shipments/*/courier").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/shipments/*/status").hasAnyRole("ADMIN", "COURIER")
                         .requestMatchers(HttpMethod.GET, "/api/shipments").hasRole("ADMIN")

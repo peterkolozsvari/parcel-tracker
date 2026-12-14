@@ -4,6 +4,14 @@ import {authGuard} from './guards/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'tracking/:trackingNumber',
+    loadComponent: () => import('./components/public-tracking/public-tracking').then(m => m.PublicTracking)
+  },
+  {
+    path: 'tracking',
+    loadComponent: () => import('./components/public-tracking/public-tracking').then(m => m.PublicTracking)
+  },
+  {
     path: 'admin/users',
     canActivate: [roleGuard],
     data: {role: 'ADMIN'},

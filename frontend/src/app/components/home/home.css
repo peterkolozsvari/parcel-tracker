@@ -425,3 +425,36 @@ button:disabled {
     transition: none;
   }
 }
+
+.home-tracking {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  padding: 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+.home-tracking h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.home-tracking > div > p:last-child {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+@media (max-width: 991px) {
+  .home-tracking {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+@media (max-width: 575px) {
+  .home-tracking {
+    padding: 1.25rem;
+  }
+}

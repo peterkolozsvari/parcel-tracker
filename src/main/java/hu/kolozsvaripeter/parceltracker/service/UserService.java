@@ -14,6 +14,7 @@ import hu.kolozsvaripeter.parceltracker.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import hu.kolozsvaripeter.parceltracker.notification.NotificationService;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
@@ -25,12 +26,14 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AddressRepository addressRepository;
+    private final NotificationService notifications;
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                       AddressRepository addressRepository) {
+                       AddressRepository addressRepository, NotificationService notifications) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.addressRepository = addressRepository;
+        this.notifications = notifications;
     }
 
 
@@ -50,6 +53,7 @@ public class UserService {
         );
 
         userRepository.save(user);
+        notifications.registrationSucceeded(user.getEmail(), user.getFullName());
     }
 
     @Transactional(readOnly = true)

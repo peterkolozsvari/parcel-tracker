@@ -29,6 +29,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserAccessControlServiceTest {
+    @org.mockito.Mock hu.kolozsvaripeter.parceltracker.notification.NotificationService notifications;
     @Mock UserRepository userRepository;
     @Mock AddressRepository addressRepository;
     @Mock ShipmentRepository shipmentRepository;
