@@ -1,0 +1,5 @@
+app:
+  assistant:
+    enabled: ${AI_ASSISTANT_ENABLED:true}
+    api-key: ${GEMINI_API_KEY:}
+    daily-limit: 30
