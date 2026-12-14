@@ -172,7 +172,7 @@ class UserAccessControlControllerTest {
         @Bean UserRepository users() { return mock(UserRepository.class); }
         @Bean AddressRepository addresses() { return mock(AddressRepository.class); }
         @Bean UserService userService(UserRepository users, AddressRepository addresses) {
-            return new UserService(users, mock(PasswordEncoder.class), addresses);
+            return new UserService(users, mock(PasswordEncoder.class), addresses, mock(hu.kolozsvaripeter.parceltracker.notification.NotificationService.class));
         }
         @Bean UserController userController(UserService service) { return new UserController(service); }
         @Bean AuthService authService(AuthenticationManager manager, UserRepository users) { return new AuthService(manager, users); }

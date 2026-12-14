@@ -34,6 +34,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ShipmentServiceTest {
+    @org.mockito.Mock hu.kolozsvaripeter.parceltracker.notification.NotificationService notifications;
 
     @Mock
     private UserRepository userRepository;
