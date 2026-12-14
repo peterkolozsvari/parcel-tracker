@@ -94,6 +94,21 @@ export const routes: Routes = [
         .then(m => m.MyProfile)
   },
   {
+    path: 'contact',
+    data: {page: 'contact'},
+    loadComponent: () => import('./components/information-page/information-page').then(m => m.InformationPage)
+  },
+  {
+    path: 'faq',
+    data: {page: 'faq'},
+    loadComponent: () => import('./components/information-page/information-page').then(m => m.InformationPage)
+  },
+  {
+    path: 'about',
+    data: {page: 'about'},
+    loadComponent: () => import('./components/information-page/information-page').then(m => m.InformationPage)
+  },
+  {
     path: 'page-not-found',
     loadComponent: () =>
       import('./components/page-not-found/page-not-found')
