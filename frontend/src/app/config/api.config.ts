@@ -1,6 +1,7 @@
 const BASE_URL = 'http://localhost:8080/api';
 
 export const API_ENDPOINTS = {
+  assistant: `${BASE_URL}/assistant`,
   adminUsers: `${BASE_URL}/admin/users`,
   users: `${BASE_URL}/users`,
   shipments: `${BASE_URL}/shipments`,

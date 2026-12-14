@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:classpath:assistant.yaml
   application:
     name: parcel-tracker
 
