@@ -21,9 +21,9 @@ describe('HU / EN navigation', () => {
     await router.navigateByUrl('/home'); fixture.detectChanges(); await fixture.whenStable();
     const button = (text: string): HTMLButtonElement => Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
       .find(element => element.textContent?.trim() === text)!;
-    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Üdvözlünk');
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Csomagküldés');
     button('EN').click(); fixture.detectChanges(); await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Welcome to Parcel Tracker!');
+    expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Sending parcels, made simple.');
     expect(fixture.nativeElement.querySelector('a[href="/shipments/new"]').textContent).toContain('Send a parcel');
     expect(button('EN').getAttribute('aria-pressed')).toBe('true');
     await router.navigateByUrl('/login'); fixture.detectChanges(); await fixture.whenStable();
