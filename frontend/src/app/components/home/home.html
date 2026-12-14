@@ -1,4 +1,172 @@
-<main class="container py-5">
-  <h1>{{ 'Üdvözlünk a Parcel Trackerben!' | translate }}</h1>
-  <p>{{ 'Add fel csomagodat, és kövesd az útját a felvételtől a kézbesítésig.' | translate }}</p>
+<main class="home-page container">
+  <div class="welcome-line">
+    <span class="brand-marker" aria-hidden="true"></span>
+    @if (user(); as currentUser) {
+      <span>{{ 'Üdvözlünk' | translate }}, {{ currentUser.fullName }}!</span>
+    } @else {
+      <span>{{ 'Üdvözlünk a Parcel Trackerben!' | translate }}</span>
+    }
+  </div>
+
+  <section
+    class="hero"
+    role="region"
+    [attr.aria-label]="'Csomagküldési lehetőségek' | translate"
+    [attr.aria-roledescription]="'képes bemutató' | translate"
+    (mouseenter)="hovered.set(true)"
+    (mouseleave)="hovered.set(false)"
+    (focusin)="focused.set(true)"
+    (focusout)="handleFocusOut($event)"
+  >
+    <div class="hero-visual" aria-hidden="true">
+      @for (slide of slides; track slide.image; let i = $index) {
+        <img
+          [src]="slide.image"
+          alt=""
+          width="1672"
+          height="941"
+          [class.is-active]="i === currentIndex()"
+          [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
+          decoding="async"
+        />
+      }
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-content" [attr.aria-live]="isPlaying() ? 'off' : 'polite'" aria-atomic="true">
+      <p class="eyebrow">{{ activeSlide().label | translate }}</p>
+      <h1>{{ activeSlide().title | translate }}</h1>
+      <p class="hero-description">{{ activeSlide().description | translate }}</p>
+      <div class="hero-actions">
+        <a class="primary-action" [routerLink]="activeSlide().route">
+          {{ activeSlide().action | translate }} <span aria-hidden="true">↗</span>
+        </a>
+        @if (user()) {
+          <a class="secondary-action" routerLink="/my-profile">{{ 'Profilom' | translate }}</a>
+        } @else {
+          <a class="secondary-action" routerLink="/registration">{{
+            'Fiók létrehozása' | translate
+          }}</a>
+        }
+      </div>
+    </div>
+    <div class="hero-controls">
+      <div class="slide-navigation">
+        <button
+          type="button"
+          class="round-control"
+          (click)="previousSlide()"
+          [attr.aria-label]="'Előző kép' | translate"
+        >
+          ←
+        </button>
+        <span class="slide-count"
+          ><strong>0{{ currentIndex() + 1 }}</strong> / 0{{ slides.length }}</span
+        >
+        <button
+          type="button"
+          class="round-control"
+          (click)="nextSlide()"
+          [attr.aria-label]="'Következő kép' | translate"
+        >
+          →
+        </button>
+      </div>
+      <div class="slide-dots" [attr.aria-label]="'Kép kiválasztása' | translate">
+        @for (slide of slides; track slide.image; let i = $index) {
+          <button
+            type="button"
+            class="slide-dot"
+            [class.is-active]="i === currentIndex()"
+            [attr.aria-current]="i === currentIndex() ? 'true' : null"
+            [attr.aria-label]="slide.title | translate"
+            (click)="selectSlide(i)"
+          ></button>
+        }
+      </div>
+      <button
+        type="button"
+        class="rotation-control"
+        (click)="toggleRotation()"
+        [disabled]="reducedMotion()"
+        [attr.aria-label]="
+          (paused() ? 'Automatikus váltás indítása' : 'Automatikus váltás szüneteltetése')
+            | translate
+        "
+        [title]="
+          (reducedMotion()
+            ? 'A rendszerbeállítás szerint az automatikus váltás kikapcsolva.'
+            : 'Automatikus képváltás'
+          ) | translate
+        "
+        [attr.aria-pressed]="paused() || reducedMotion()"
+      >
+        <span aria-hidden="true">{{ paused() || reducedMotion() ? '▶' : 'Ⅱ' }}</span>
+        <span class="rotation-label">{{
+          (paused() || reducedMotion() ? 'Indítás' : 'Szünet') | translate
+        }}</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="quick-actions" [attr.aria-label]="'Gyors ügyintézés' | translate">
+    <a class="quick-card" routerLink="/shipments/new">
+      <span class="card-symbol" aria-hidden="true">↗</span>
+      <div>
+        <h2>{{ 'Adj fel egy csomagot' | translate }}</h2>
+        <p>{{ 'Címek, csomagadatok, és már indulhat is.' | translate }}</p>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="quick-card" routerLink="/my-shipments">
+      <span class="card-symbol" aria-hidden="true">≡</span>
+      <div>
+        <h2>{{ 'Kövesd a küldeményeidet' | translate }}</h2>
+        <p>{{ 'Aktuális állapot és részletek egy helyen.' | translate }}</p>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="quick-card" [routerLink]="user() ? '/my-profile' : '/registration'">
+      <span class="card-symbol" aria-hidden="true">⌂</span>
+      <div>
+        <h2>{{ 'Mentsd el a feladási címed' | translate }}</h2>
+        <p>{{ 'A következő feladásnál már kéznél lesz.' | translate }}</p>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <section class="how-it-works" aria-labelledby="how-it-works-title">
+    <div class="section-intro">
+      <p class="eyebrow">{{ 'A CSOMAGOD ÚTJA' | translate }}</p>
+      <h2 id="how-it-works-title">{{ 'Három lépés. Egy átlátható folyamat.' | translate }}</h2>
+      <p>{{ 'Minden fontos információ ott van, ahol keresnéd.' | translate }}</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-number" aria-hidden="true">01</span>
+        <h3>{{ 'Add meg az adatokat' | translate }}</h3>
+        <p>
+          {{ 'Válaszd ki a felvételi címet, add meg a címzettet és a csomagokat.' | translate }}
+        </p>
+      </li>
+      <li>
+        <span class="step-number" aria-hidden="true">02</span>
+        <h3>{{ 'Őrizd meg a követési számot' | translate }}</h3>
+        <p>{{ 'A feladás után saját követési számot kapsz a küldeményedhez.' | translate }}</p>
+      </li>
+      <li>
+        <span class="step-number" aria-hidden="true">03</span>
+        <h3>{{ 'Nézd meg, hol tart' | translate }}</h3>
+        <p>
+          {{
+            'A részleteknél követheted az állapotváltozásokat egészen a kézbesítésig.' | translate
+          }}
+        </p>
+      </li>
+    </ol>
+  </section>
+  <footer class="home-footer">
+    <span>Parcel<span class="accent-text">Tracker</span></span>
+    <p>{{ 'Csomagjaid egy helyen.' | translate }}</p>
+  </footer>
 </main>
