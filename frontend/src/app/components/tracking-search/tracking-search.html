@@ -1,0 +1,32 @@
+<form class="tracking-search" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <label for="public-tracking-number">{{ 'Követési szám' | translate }}</label>
+  <div class="search-controls">
+    <input
+      id="public-tracking-number"
+      type="text"
+      formControlName="trackingNumber"
+      maxlength="32"
+      autocomplete="off"
+      autocapitalize="characters"
+      [spellcheck]="false"
+      [placeholder]="'Például: AB123CD456' | translate"
+      [attr.aria-invalid]="
+        form.controls.trackingNumber.touched && form.controls.trackingNumber.invalid
+      "
+      aria-describedby="tracking-search-help tracking-search-error"
+    />
+    <button type="submit">
+      {{ 'Csomag követése' | translate }} <span aria-hidden="true">→</span>
+    </button>
+  </div>
+  <p id="tracking-search-help" class="search-hint">
+    {{ 'A feladótól kapott 10 karakteres követési számot add meg.' | translate }}
+  </p>
+  <div id="tracking-search-error">
+    @if (form.controls.trackingNumber.touched && form.controls.trackingNumber.invalid) {
+      <p class="search-error" role="alert">
+        {{ 'Ellenőrizd a 10 karakteres követési számot.' | translate }}
+      </p>
+    }
+  </div>
+</form>

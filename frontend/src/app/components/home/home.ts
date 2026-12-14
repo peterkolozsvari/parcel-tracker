@@ -2,11 +2,12 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
+import { TrackingSearch } from '../tracking-search/tracking-search';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, TrackingSearch],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

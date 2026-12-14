@@ -107,3 +107,21 @@ A `fieldErrors` validáció nélkül üres lista. A válasz nem tartalmaz vissza
 | 500 | `INTERNAL_ERROR` | Nem várt hiba; részletei csak a szervernaplóba kerülnek |
 
 A 401/403 értelmezésénél a security filterek sorrendje számít: egy CSRF nélküli módosító kérés már a hitelesítés vizsgálata előtt 403-at kaphat. Inaktivált, korábban bejelentkezett fióknál a `/auth/me` 401-et, a tiltott üzleti művelet 403-at adhat.
+
+## Public parcel tracking
+
+`GET /api/tracking/{trackingNumber}` is available without signing in. The number
+is ten characters, using the existing shipment-number alphabet (uppercase letters
+except I/O, digits 1–9). Surrounding whitespace and lowercase input are normalized.
+
+The response contains only `trackingNumber`, `status`, and `events`. Each event has
+only `status` and `occurredAt`, ordered by occurrence time and ID ascending. Personal
+information, addresses, parcel contents, internal notes and user IDs are excluded
+by a dedicated response DTO. Responses use `Cache-Control: no-store`.
+
+Malformed numbers return 400; valid but unknown numbers return 404. Existing
+`/api/shipments/**` detail/history endpoints retain their authentication and
+ownership checks. No schema migration is required.
+
+The homepage search and public `/tracking` page accept a number; direct links use
+`/tracking/{trackingNumber}`. Both Hungarian and English labels are supported.
