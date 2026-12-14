@@ -19,7 +19,7 @@ class NotificationServiceTest {
         var body = ArgumentCaptor.forClass(String.class);
         verify(outbox).enqueue(eq("recipient@example.test"), eq("Sikeres regisztráció – ParcelTracker"), body.capture());
         assertTrue(body.getValue().contains("Árvíztűrő Péter"));
-        assertTrue(body.getValue().contains("https://parcel.example/app/auth/login"));
+        assertTrue(body.getValue().contains("https://parcel.example/app/login"));
         assertFalse(body.getValue().contains("jelszó:"));
     }
     @Test void shipmentEmailContainsSnapshotAddressesParcelsAndPublicTrackingLink() {

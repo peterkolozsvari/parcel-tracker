@@ -30,7 +30,7 @@ public class NotificationService {
 
                 Üdvözlettel:
                 ParcelTracker
-                """.formatted(fullName, properties.frontendLink("/auth/login"));
+                """.formatted(fullName, properties.frontendLink("/login"));
         outbox.enqueue(email, "Sikeres regisztráció – ParcelTracker", body);
     }
 
