@@ -42,13 +42,27 @@
         }}
       </p>
       <p class="scope-note">
-        {{ 'Csak tájékoztatást adok. Ne adj meg személyes adatot.' | translate }}
+        {{
+          'AI módban a kérdésedet és az itt látható rövid előzményt a Google Gemini dolgozza fel. Ne adj meg személyes adatot.'
+            | translate
+        }}
       </p>
       <div class="suggestions" [attr.aria-label]="'Javasolt kérdések' | translate">
         @for (suggestion of suggestions; track suggestion) {
           <button type="button" (click)="suggest(suggestion)" [disabled]="loading()">
             {{ suggestion | translate }}
           </button>
+        }
+      </div>
+      <button class="new-conversation" type="button" (click)="newConversation()">
+        {{ 'Új beszélgetés' | translate }}
+      </button>
+      <div class="conversation-history">
+        @for (turn of previousTurns(); track $index) {
+          <p [class.user-message]="turn.role === 'USER'">{{ turn.text }}</p>
+        }
+        @if (askedQuestion()) {
+          <p class="user-message">{{ askedQuestion() }}</p>
         }
       </div>
       <div class="answer-region" aria-live="polite" aria-atomic="true">
@@ -62,6 +76,9 @@
             <span class="answer-source">{{
               (response.source === 'AI' ? 'AI-segítség' : 'GYIK-alapú segítség') | translate
             }}</span>
+            @if (response.notice) {
+              <p class="mode-notice">{{ response.notice }}</p>
+            }
             <p>{{ response.answer }}</p>
             <nav class="answer-links" [attr.aria-label]="'Kapcsolódó oldalak' | translate">
               @for (link of response.links; track link.path) {

@@ -317,5 +317,7 @@ export const EN_TRANSLATIONS: Readonly<Record<string, string>> = {
   "Például: hol találom a küldeményeimet?": "For example: where can I find my shipments?",
   "Keresés…": "Searching…",
   "Kérdezés": "Ask",
-  "Írj egy kérdést, legfeljebb 400 karakterrel.": "Enter a question using up to 400 characters."
+  "Írj egy kérdést, legfeljebb 400 karakterrel.": "Enter a question using up to 400 characters.",
+  "Új beszélgetés": "New conversation",
+  "AI módban a kérdésedet és az itt látható rövid előzményt a Google Gemini dolgozza fel. Ne adj meg személyes adatot.": "In AI mode, Google Gemini processes your question and the short conversation shown here. Do not enter personal data."
 };

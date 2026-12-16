@@ -49,7 +49,7 @@ describe('Help assistant', () => {
     fixture.nativeElement
       .querySelector('form')
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    expect(service.ask).toHaveBeenCalledWith('Hogyan adhatok fel csomagot?', 'hu');
+    expect(service.ask).toHaveBeenCalledWith('Hogyan adhatok fel csomagot?', 'hu', []);
   });
   it('blocks blank questions and duplicate submits during a request', async () => {
     await open();
@@ -103,6 +103,31 @@ describe('Help assistant', () => {
     expect(fixture.componentInstance.open()).toBe(false);
     expect(fixture.componentInstance.loading()).toBe(false);
   });
+  it('sends bounded context for follow-up questions and clears it for a new conversation', async () => {
+    await open();
+    fixture.componentInstance.question.setValue('Szia');
+    fixture.componentInstance.submit();
+    fixture.componentInstance.question.setValue('És ezt hol találom?');
+    fixture.componentInstance.submit();
+    expect(service.ask).toHaveBeenLastCalledWith('És ezt hol találom?', 'hu', [
+      { role: 'USER', text: 'Szia' },
+      { role: 'ASSISTANT', text: reply.answer },
+    ]);
+    expect(fixture.componentInstance.history()).toHaveLength(4);
+    fixture.componentInstance.newConversation();
+    expect(fixture.componentInstance.history()).toHaveLength(0);
+    expect(fixture.componentInstance.reply()).toBeNull();
+  });
+  it('explains that missing credentials mean basic help, not a live AI answer', async () => {
+    service.ask.mockReturnValue(of({ ...reply, notice: 'A Gemini még nincs beállítva.' }));
+    await open();
+    fixture.componentInstance.question.setValue('Szia');
+    fixture.componentInstance.submit();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.mode-notice').textContent).toContain(
+      'nincs beállítva',
+    );
+  });
   it('updates language labels and discards a pending answer in the old language', async () => {
     const pending = new Subject<AssistantReply>();
     service.ask.mockReturnValue(pending);
@@ -115,6 +140,6 @@ describe('Help assistant', () => {
     expect(fixture.nativeElement.querySelector('h2').textContent).toBe('Help assistant');
     service.ask.mockReturnValue(of(reply));
     fixture.componentInstance.submit();
-    expect(service.ask).toHaveBeenLastCalledWith('Hol módosíthatom a címemet?', 'en');
+    expect(service.ask).toHaveBeenLastCalledWith('Hol módosíthatom a címemet?', 'en', []);
   });
 });

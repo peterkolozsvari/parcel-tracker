@@ -230,3 +230,28 @@ textarea:focus-visible {
     padding: 1rem;
   }
 }
+
+.new-conversation {
+  margin-top: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.8rem;
+  padding: 0.5rem 0;
+}
+.conversation-history p {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  padding: 0.6rem;
+  margin: 0.4rem 0;
+}
+.conversation-history .user-message {
+  background: var(--surface-soft);
+  border-radius: 10px;
+  margin-left: 1.2rem;
+}
+.mode-notice {
+  color: var(--text-muted);
+}

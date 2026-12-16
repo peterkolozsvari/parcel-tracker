@@ -39,8 +39,8 @@ public enum HelpTopic {
         "The Contact page links to info@parceltracker.hu. Use it for account-specific or technical questions; this assistant cannot handle cases or change data.",
         "kapcsolat, contact, support, ugyfelszolgalat, hiba, error"),
     GENERAL("/faq", "Gyakori kérdések", "Frequently asked questions",
-        "A ParcelTracker használatáról tudok tájékoztatást adni: regisztráció, bejelentkezés, csomagfeladás, mentett cím, csomagadatok és státuszok. Személyes adatokat nem látok, műveleteket nem végzek. Írd le másképp a kérdésed, vagy nézd meg a gyakori kérdéseket.",
-        "I can explain how to use ParcelTracker: registration, login, sending parcels, saved addresses, parcel details and statuses. I cannot access personal data or perform actions. Try rephrasing your question or open the frequently asked questions.", "");
+        "A ParcelTracker használatáról tudok tájékoztatást adni: regisztráció, bejelentkezés, csomagfeladás, mentett cím, csomagadatok és státuszok. A fiókod és a küldeményeid adatait nem tudom lekérdezni, műveleteket nem végzek. Írd le másképp a kérdésed, vagy nézd meg a gyakori kérdéseket.",
+        "I can explain how to use ParcelTracker: registration, login, sending parcels, saved addresses, parcel details and statuses. I cannot look up your account or shipment records or perform actions. Try rephrasing your question or open the frequently asked questions.", "");
 
     final String path, huLabel, enLabel, huAnswer, enAnswer;
     final List<String> keywords;
@@ -55,6 +55,20 @@ public enum HelpTopic {
         links.add(new Link(english ? enLabel : huLabel, path));
         if (this == GENERAL || this == LOGIN) links.add(new Link(english ? CONTACT.enLabel : CONTACT.huLabel, CONTACT.path));
         return new AssistantReply(english ? enAnswer : huAnswer, source, links);
+    }
+    public static String knowledge(Language language) {
+        return Arrays.stream(values()).map(topic -> topic.name() + ": " +
+            (language == Language.EN ? topic.enAnswer : topic.huAnswer)).collect(java.util.stream.Collectors.joining("\n"));
+    }
+    public static AssistantReply greeting(String question, Language language) {
+        String text = question.toLowerCase(Locale.ROOT).replaceAll("[!?. ,]+", " ").strip();
+        if (java.util.Set.of("köszi", "koszi", "köszönöm", "koszonom", "thanks", "thank you").contains(text)) {
+            return new AssistantReply(language == Language.EN ? "You're welcome! Is there anything else I can help with?" : "Szívesen! Segíthetek még valamiben?", Source.FAQ, List.of());
+        }
+        if (!java.util.Set.of("szia", "sziasztok", "szervusz", "helló", "hello", "helloka", "hali", "hi", "hey", "jó napot", "jo napot", "jó reggelt", "jo reggelt").contains(text)) return null;
+        return new AssistantReply(language == Language.EN
+            ? "Hi! How can I help you use ParcelTracker? You can ask freely about sending parcels, your profile or shipment statuses."
+            : "Szia! Miben segíthetek a ParcelTracker használatával kapcsolatban? Kérdezhetsz például a csomagfeladásról, a profilodról vagy a státuszokról.", Source.FAQ, List.of());
     }
     public static List<HelpTopic> hints(String question) {
         String normalized = Normalizer.normalize(question.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)

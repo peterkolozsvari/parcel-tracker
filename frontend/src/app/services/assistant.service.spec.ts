@@ -21,7 +21,11 @@ describe('AssistantService', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.withCredentials).toBe(true);
     expect(request.request.headers.get('X-CSRF-TOKEN')).toBe('masked-token');
-    expect(request.request.body).toEqual({ question: 'How do I send a parcel?', language: 'EN' });
+    expect(request.request.body).toEqual({
+      question: 'How do I send a parcel?',
+      language: 'EN',
+      history: [],
+    });
     expect(request.request.headers.has('x-goog-api-key')).toBe(false);
     request.flush({ answer: 'Help', source: 'FAQ', links: [] });
   });
