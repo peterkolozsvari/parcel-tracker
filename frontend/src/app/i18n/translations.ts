@@ -46,7 +46,7 @@ export const EN_TRANSLATIONS: Readonly<Record<string, string>> = {
   "A profiladatokat nem sikerült betölteni.": "Could not load your profile.",
   "A profilodban mentett feladási címet használjuk.": "We will use the pickup address saved in your profile.",
   "A regisztráció most nem sikerült. Próbáld újra később.": "Registration failed. Please try again later.",
-  "A saját adminisztrátori hozzáférésed nem vonhatod vissza.": "You cannot remove your own administrator access.",
+  "Az adminisztrátori hozzáférés nem vonható vissza.": "Administrator access cannot be revoked.",
   "A státusztörténet betöltése nem sikerült. Próbáld újra.": "Could not load the shipment history. Please try again.",
   "A szerepkör módosítása után az érintett felhasználónak újra be kell jelentkeznie.": "After a role change, the affected user must sign in again.",
   "A telefonszám legfeljebb 30 karakter lehet.": "Phone number must not exceed 30 characters.",

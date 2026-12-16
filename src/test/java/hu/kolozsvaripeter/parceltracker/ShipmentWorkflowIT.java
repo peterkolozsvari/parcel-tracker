@@ -274,6 +274,12 @@ class ShipmentWorkflowIT {
         management.mutate("PATCH","/api/admin/users/"+target.getId()+"/access",Map.of("role","COURIER","active",false),200);
         customer.get("/api/auth/me",401); customer.get("/api/shipments/my",403);
         new Client().mutate("POST","/api/auth/login",Map.of("email",target.getEmail(),"password",PASSWORD),401);
+        management.mutate("PATCH","/api/admin/users/"+target.getId()+"/access",Map.of("role","ADMIN","active",true),200);
+        management.mutate("PATCH","/api/admin/users/"+target.getId()+"/access",Map.of("role","CUSTOMER","active",true),409);
+        management.mutate("PATCH","/api/admin/users/"+target.getId()+"/access",Map.of("role","COURIER","active",true),409);
+        management.mutate("PATCH","/api/admin/users/"+target.getId()+"/access",Map.of("role","ADMIN","active",false),409);
+        User protectedAdmin = users.findById(target.getId()).orElseThrow();
+        assertEquals(Role.ADMIN, protectedAdmin.getRole()); assertTrue(protectedAdmin.isActive());
     }
 
     @Test void validationAndCsrfFailuresDoNotWritePartialData() throws Exception {

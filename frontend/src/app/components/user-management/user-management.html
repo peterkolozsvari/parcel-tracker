@@ -30,12 +30,12 @@
                 <td>{{ user.fullName }} @if (isSelf(user)) { <small>{{ '(saját fiók)' | translate }}</small> }</td>
                 <td>{{ user.email }}</td><td>{{ user.phoneNumber || '–' }}</td>
                 <td><select class="form-select" [(ngModel)]="user.draftRole" [attr.aria-label]="user.fullName + ' ' + ('Szerepkör' | translate)"
-                            [disabled]="isSelf(user) || savingId() !== null">
+                            [disabled]="isProtected(user) || savingId() !== null">
                   @for (item of roles; track item) { <option [value]="item">{{ (roleLabels[item]) | translate }}</option> }
                 </select></td>
-                <td><label><input type="checkbox" [(ngModel)]="user.draftActive" [disabled]="isSelf(user) || savingId() !== null"> {{ 'Aktív' | translate }}</label></td>
+                <td><label><input type="checkbox" [(ngModel)]="user.draftActive" [disabled]="isProtected(user) || savingId() !== null"> {{ 'Aktív' | translate }}</label></td>
                 <td><button type="button" class="btn action" (click)="save(user)"
-                            [disabled]="isSelf(user) || savingId() !== null || (user.role === user.draftRole && user.active === user.draftActive)">
+                            [disabled]="isProtected(user) || savingId() !== null || (user.role === user.draftRole && user.active === user.draftActive)">
                   {{ (savingId() === user.id ? 'Mentés…' : 'Mentés') | translate }}
                 </button></td>
               </tr>

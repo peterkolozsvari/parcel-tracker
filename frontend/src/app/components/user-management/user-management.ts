@@ -35,6 +35,7 @@ export class UserManagement implements OnInit {
 
   ngOnInit(): void { this.load(); }
   isSelf(user: UserDetails): boolean { return user.id === this.auth.currentUser()?.id; }
+  isProtected(user: UserDetails): boolean { return user.role === 'ADMIN'; }
 
   load(index = 0): void {
     if (this.loading() || this.savingId() !== null || index < 0) return;
@@ -52,7 +53,7 @@ export class UserManagement implements OnInit {
   }
 
   save(user: EditableUser): void {
-    if (this.savingId() !== null || this.loading() || this.isSelf(user)) return;
+    if (this.savingId() !== null || this.loading() || this.isProtected(user)) return;
     this.savingId.set(user.id);
     this.error.set('');
     this.success.set('');
@@ -73,7 +74,7 @@ export class UserManagement implements OnInit {
   private handleError(status: number): void {
     if (status === 401) this.router.navigate(['/login']);
     this.error.set(status === 403 ? 'Nincs jogosultságod a felhasználókezeléshez.'
-      : status === 409 ? 'A saját adminisztrátori hozzáférésed nem vonhatod vissza.'
+      : status === 409 ? 'Az adminisztrátori hozzáférés nem vonható vissza.'
       : status === 404 ? 'A felhasználó már nem található. Frissítsd a listát.'
       : 'A művelet nem sikerült. Próbáld újra.');
   }
