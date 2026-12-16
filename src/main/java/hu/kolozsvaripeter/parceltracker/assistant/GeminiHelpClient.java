@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.*;
 import java.util.regex.Pattern;
 import static hu.kolozsvaripeter.parceltracker.assistant.AssistantReply.*;
+import static hu.kolozsvaripeter.parceltracker.assistant.AssistantProviderException.Failure.*;
 
 /** Sends user-written conversation and public help text only; never reads application records or tools. */
 @Component
@@ -53,22 +54,43 @@ public class GeminiHelpClient {
             .header("Content-Type", "application/json").header("x-goog-api-key", properties.apiKey().strip())
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(requestBody))).build();
         var response = http.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() != 200 || response.body() == null || response.body().length() > 16384) throw new IOException("AI provider unavailable");
-        var candidate = json.readTree(response.body()).path("candidates").path(0);
-        if (!"STOP".equals(candidate.path("finishReason").asText())) throw new IOException("Incomplete AI response");
+        if (response.statusCode() != 200) throw new AssistantProviderException(HTTP_ERROR, response.statusCode());
+        if (response.body() == null || response.body().isBlank()) throw new AssistantProviderException(EMPTY_RESPONSE, 200);
+        if (response.body().length() > 16384) throw new AssistantProviderException(RESPONSE_TOO_LARGE, 200);
+        try {
+            return parseResponse(response.body(), language);
+        } catch (AssistantProviderException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            // Jackson exceptions can include response fragments. Do not retain them as causes.
+            throw new AssistantProviderException(INVALID_RESPONSE, 200);
+        }
+    }
+
+    private AssistantReply parseResponse(String body, Language language) throws IOException {
+        var root = json.readTree(body);
+        if (!root.path("promptFeedback").path("blockReason").asText("").isBlank())
+            throw new AssistantProviderException(BLOCKED_RESPONSE, 200);
+        var candidate = root.path("candidates").path(0);
+        String finish = candidate.path("finishReason").asText("");
+        if (!"STOP".equals(finish)) throw new AssistantProviderException(switch (finish) {
+            case "MAX_TOKENS" -> TOKEN_LIMIT;
+            case "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY" -> BLOCKED_RESPONSE;
+            default -> INCOMPLETE_RESPONSE;
+        }, 200);
         StringBuilder text = new StringBuilder();
         for (var part : candidate.path("content").path("parts")) if (!part.path("thought").asBoolean(false)) text.append(part.path("text").asText(""));
         var result = json.readTree(text.toString());
         String answer = result.path("answer").asText("").strip();
         var topics = result.path("topics");
         if (!result.isObject() || result.size() != 2 || !result.path("answer").isString() || answer.isBlank() || answer.length() > 1500
-                || UNSAFE_TEXT.matcher(answer).find() || !topics.isArray() || topics.size() > 2) throw new IOException("Invalid AI response");
+                || UNSAFE_TEXT.matcher(answer).find() || !topics.isArray() || topics.size() > 2) throw new AssistantProviderException(INVALID_RESPONSE, 200);
         var links = new LinkedHashMap<String, Link>();
         for (var topic : topics) {
-            if (!topic.isString()) throw new IOException("Invalid AI link type");
+            if (!topic.isString()) throw new AssistantProviderException(INVALID_RESPONSE, 200);
             HelpTopic known;
             try { known = HelpTopic.valueOf(topic.asText("")); }
-            catch (IllegalArgumentException exception) { throw new IOException("Unknown AI link"); }
+            catch (IllegalArgumentException exception) { throw new AssistantProviderException(INVALID_RESPONSE, 200); }
             var link = known.reply(language, Source.AI).links().getFirst();
             links.putIfAbsent(link.path(), link);
         }
