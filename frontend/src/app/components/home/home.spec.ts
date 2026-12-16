@@ -67,17 +67,17 @@ describe('Home carousel', () => {
     advance();
     expect(component.currentIndex()).toBe(0);
   });
-  it('manual navigation wraps and stops automatic rotation', () => {
+  it('side arrows navigate in both directions and wrap', () => {
     render();
-    component.previousSlide();
+    expect(fixture.nativeElement.querySelector('.rotation-control')).toBeNull();
+    fixture.nativeElement.querySelector('.slide-arrow-previous').click();
     fixture.detectChanges();
     expect(component.currentIndex()).toBe(2);
-    expect(component.paused()).toBe(true);
-    advance(13000);
-    expect(component.currentIndex()).toBe(2);
-    component.nextSlide();
+    fixture.nativeElement.querySelector('.slide-arrow-next').click();
     fixture.detectChanges();
     expect(component.currentIndex()).toBe(0);
+    advance();
+    expect(component.currentIndex()).toBe(1);
   });
   it('pauses over the banner and resumes after the pointer leaves', () => {
     render();
@@ -103,18 +103,6 @@ describe('Home carousel', () => {
     advance();
     expect(component.currentIndex()).toBe(1);
   });
-  it('can pause and restart through the visible control', () => {
-    render();
-    const button = fixture.nativeElement.querySelector('.rotation-control');
-    button.click();
-    fixture.detectChanges();
-    advance(13000);
-    expect(component.currentIndex()).toBe(0);
-    button.click();
-    fixture.detectChanges();
-    advance();
-    expect(component.currentIndex()).toBe(1);
-  });
   it('stops in a hidden browser tab', () => {
     render();
     hidden = true;
@@ -133,7 +121,6 @@ describe('Home carousel', () => {
     render();
     advance(13000);
     expect(component.currentIndex()).toBe(0);
-    expect(fixture.nativeElement.querySelector('.rotation-control').disabled).toBe(true);
     component.nextSlide();
     fixture.detectChanges();
     expect(component.currentIndex()).toBe(1);
