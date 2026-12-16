@@ -90,6 +90,27 @@ local FAQ link. No chat history is written to local storage.
 
 ## Validation and release
 
+### Diagnosing provider failures
+
+On a provider failure the backend writes one safe warning starting with
+`Gemini request failed:`. It includes a fixed category and, for provider responses,
+the HTTP status. It never logs the question, conversation, API key, upstream body,
+exception message or stack trace. Parser exceptions are discarded because they may
+include fragments of the provider response. The visitor still receives the normal
+FAQ fallback notice, without server diagnostics.
+
+`HTTP_ERROR` preserves Google's status: 400 means the request was rejected,
+401/403 indicate authentication/access issues, 404 an unavailable endpoint/resource,
+429 a provider limit, and 5xx a provider failure. A status alone does not establish
+the exact account or configuration problem. `TIMEOUT` and `NETWORK` distinguish
+transport failures. `TOKEN_LIMIT`, `BLOCKED_RESPONSE`, `INCOMPLETE_RESPONSE` and
+`INVALID_RESPONSE` identify rejected generation/output separately from HTTP errors.
+
+To reproduce after updating this code, restart the backend, send one question and
+inspect that warning in its console. A failed call pauses further provider requests
+for 15 minutes; requests during that pause do not make a new provider call. Restarting
+clears the in-memory cooldown but does not restore Google's quota.
+
 Tests cover generated greetings, free-text questions and follow-ups, conversation
 serialization/reset, fallback mode notices, real form submission, CSRF,
 anonymous access, input validation, provider payload/response parsing, invalid or

@@ -1,11 +1,16 @@
 package hu.kolozsvaripeter.parceltracker.assistant;
 
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.io.IOException;
+import java.net.http.HttpTimeoutException;
 import java.util.List;
 import static hu.kolozsvaripeter.parceltracker.assistant.AssistantReply.*;
 
 @Service
 public class AssistantService {
+    private static final Logger log = LoggerFactory.getLogger(AssistantService.class);
     private final GeminiHelpClient client;
     private final AssistantBudget budget;
     public AssistantService(GeminiHelpClient client, AssistantBudget budget) { this.client = client; this.budget = budget; }
@@ -31,8 +36,15 @@ public class AssistantService {
             return answer;
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
+            log.warn("Gemini request failed: category=INTERRUPTED");
+        } catch (AssistantProviderException exception) {
+            log.warn("Gemini request failed: category={}, httpStatus={}", exception.failure(), exception.httpStatus());
+        } catch (HttpTimeoutException exception) {
+            log.warn("Gemini request failed: category=TIMEOUT");
+        } catch (IOException exception) {
+            log.warn("Gemini request failed: category=NETWORK");
         } catch (Exception exception) {
-            // Never log conversation text, API keys or upstream response details.
+            log.warn("Gemini request failed: category=INTERNAL");
         } finally { budget.release(failed); }
         return fallback.withNotice(language == Language.EN
             ? "Gemini could not answer right now. Basic help is answering."

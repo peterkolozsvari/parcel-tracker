@@ -57,6 +57,29 @@ class GeminiHelpClientTest {
         assertThrows(IOException.class,()->client.answer("hello",AssistantReply.Language.EN,List.of()));
         verify(http).send(any(HttpRequest.class),org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<String>>any());
     }
+    @Test void providerHttpStatusIsPreservedWithoutTheResponseBody() throws Exception {
+        for (int status : List.of(400, 401, 403, 404, 429, 500, 503)) {
+            respond(status, "private upstream response including secret-key");
+            var failure = assertThrows(AssistantProviderException.class,
+                () -> client.answer("private question", AssistantReply.Language.EN, List.of()));
+            assertEquals(AssistantProviderException.Failure.HTTP_ERROR, failure.failure());
+            assertEquals(status, failure.httpStatus());
+            assertEquals("HTTP_ERROR", failure.getMessage());
+            assertNull(failure.getCause());
+        }
+    }
+    @Test void tokenLimitAndMalformedOutputHaveSeparateSafeDiagnostics() throws Exception {
+        respond(200, response("private incomplete output", "MAX_TOKENS"));
+        var limited = assertThrows(AssistantProviderException.class,
+            () -> client.answer("hi", AssistantReply.Language.EN, List.of()));
+        assertEquals(AssistantProviderException.Failure.TOKEN_LIMIT, limited.failure());
+        respond(200, "private malformed output secret-key");
+        var invalid = assertThrows(AssistantProviderException.class,
+            () -> client.answer("hi", AssistantReply.Language.EN, List.of()));
+        assertEquals(AssistantProviderException.Failure.INVALID_RESPONSE, invalid.failure());
+        assertNull(invalid.getCause());
+        assertEquals("INVALID_RESPONSE", invalid.getMessage());
+    }
     @Test void invalidTextAndNonAllowlistedLinksAreRejected() throws Exception {
         for(String text:List.of("not json", "{\"answer\":\"hello\",\"topics\":[\"/admin/users\"]}",
             "{\"answer\":\"https://evil.example\",\"topics\":[]}","{\"answer\":\"<script>alert(1)</script>\",\"topics\":[]}",
