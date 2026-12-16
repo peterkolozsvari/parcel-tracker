@@ -39,14 +39,14 @@ describe('UserManagement', () => {
   });
   it('does not submit own account changes', async () => {
     const {component, service} = await setup();
-    component.save({...user, id: 1, draftRole: 'CUSTOMER', draftActive: false});
+    component.save({...user, id: 1, role: 'ADMIN', draftRole: 'CUSTOMER', draftActive: false});
     expect(service.updateUserAccess).not.toHaveBeenCalled();
   });
   it('shows conflict errors and unlocks saving', async () => {
     const {component, service} = await setup();
     service.updateUserAccess.mockReturnValue(throwError(() => ({status: 409})));
     component.save(component.users()[0]);
-    expect(component.error()).toContain('nem vonhatod'); expect(component.savingId()).toBeNull();
+    expect(component.error()).toContain('nem vonható'); expect(component.savingId()).toBeNull();
   });
   it('displays forbidden list errors', async () => {
     const {component, fixture, service} = await setup();
@@ -54,5 +54,25 @@ describe('UserManagement', () => {
     component.load(); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Nincs jogosultságod');
     expect(component.users()).toEqual([]);
+  });
+  it('disables role, active and save controls for another administrator', async () => {
+    const {component, fixture, service} = await setup();
+    const admin = {...user, role: 'ADMIN' as const, draftRole: 'CUSTOMER' as const, draftActive: false};
+    component.users.set([admin]); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector('tbody tr');
+    expect(row.querySelector('select').disabled).toBe(true);
+    expect(row.querySelector('input').disabled).toBe(true);
+    expect(row.querySelector('button').disabled).toBe(true);
+    component.save(admin);
+    expect(service.updateUserAccess).not.toHaveBeenCalled();
+  });
+  it('keeps administrator promotion available for customers and couriers', async () => {
+    const {component, fixture, service} = await setup();
+    expect(Array.from(fixture.nativeElement.querySelectorAll('tbody select option'))
+      .some(option => (option as HTMLOptionElement).value === 'ADMIN')).toBe(true);
+    for (const role of ['CUSTOMER', 'COURIER'] as const) {
+      component.save({...user, role, draftRole: 'ADMIN', draftActive: true});
+      expect(service.updateUserAccess).toHaveBeenLastCalledWith(user.id, 'ADMIN', true);
+    }
   });
 });

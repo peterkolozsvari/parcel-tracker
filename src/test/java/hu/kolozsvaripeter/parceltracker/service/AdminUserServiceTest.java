@@ -48,9 +48,9 @@ class AdminUserServiceTest {
         verify(users, never()).findByIdForUpdate(any());
     }
     @ParameterizedTest @EnumSource(Role.class)
-    void adminCanAssignAnyRoleToAnotherUser(Role role) {
+    void adminCanAssignAnyRoleToCustomerIncludingAdmin(Role role) {
         actor(Role.ADMIN, true);
-        User target = new User(); target.setId(2L);
+        User target = new User(); target.setId(2L); target.setRole(Role.CUSTOMER);
         when(users.findByIdForUpdate(2L)).thenReturn(Optional.of(target));
         when(users.save(target)).thenReturn(target);
         var result = service.updateAccess(2L,new UpdateUserAccessDto(role,false),"admin@test.hu");
@@ -67,6 +67,22 @@ class AdminUserServiceTest {
         assertThrows(UserAccessConflictException.class, () -> service.updateAccess(1L,new UpdateUserAccessDto(Role.CUSTOMER,true),"admin@test.hu"));
         assertTrue(admin.isActive()); assertEquals(Role.ADMIN,admin.getRole());
         verify(users,never()).save(any());
+    }
+    @ParameterizedTest @EnumSource(value=Role.class, names="ADMIN", mode=EnumSource.Mode.EXCLUDE)
+    void cannotDemoteAnotherAdministrator(Role role) {
+        actor(Role.ADMIN,true);
+        User target = new User(); target.setId(2L); target.setRole(Role.ADMIN); target.setActive(true);
+        when(users.findByIdForUpdate(2L)).thenReturn(Optional.of(target));
+        assertThrows(UserAccessConflictException.class, () -> service.updateAccess(2L,new UpdateUserAccessDto(role,true),"admin@test.hu"));
+        assertEquals(Role.ADMIN,target.getRole()); assertTrue(target.isActive());
+        verify(users,never()).save(any());
+    }
+    @Test void cannotDisableAnotherAdministrator() {
+        actor(Role.ADMIN,true);
+        User target = new User(); target.setId(2L); target.setRole(Role.ADMIN); target.setActive(true);
+        when(users.findByIdForUpdate(2L)).thenReturn(Optional.of(target));
+        assertThrows(UserAccessConflictException.class, () -> service.updateAccess(2L,new UpdateUserAccessDto(Role.ADMIN,false),"admin@test.hu"));
+        assertTrue(target.isActive()); verify(users,never()).save(any());
     }
     @Test void missingTargetReturnsNotFound() {
         actor(Role.ADMIN,true);

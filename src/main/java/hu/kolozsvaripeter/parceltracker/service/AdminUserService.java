@@ -32,13 +32,13 @@ public class AdminUserService {
     }
 
     public AdminUserDto updateAccess(Long id, UpdateUserAccessDto command, String email) {
-        // Serialize administrator changes so two admins cannot concurrently disable each other.
+        // Keep the administrator check and target update consistent with concurrent promotions.
         users.lockUsersByRole(Role.ADMIN);
-        User actor = requireAdmin(email);
+        requireAdmin(email);
         User target = users.findByIdForUpdate(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
-        if (actor.getId().equals(id) && (!command.active() || command.role() != Role.ADMIN)) {
-            throw new UserAccessConflictException("You cannot remove your own administrator access");
+        if (target.getRole() == Role.ADMIN && (!command.active() || command.role() != Role.ADMIN)) {
+            throw new UserAccessConflictException("Administrator access cannot be revoked");
         }
         target.setRole(command.role());
         target.setActive(command.active());
