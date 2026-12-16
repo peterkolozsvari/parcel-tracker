@@ -49,28 +49,26 @@
         }
       </div>
     </div>
+    <button
+      type="button"
+      class="slide-arrow slide-arrow-previous"
+      (click)="previousSlide()"
+      [attr.aria-label]="'Előző kép' | translate"
+    >
+      <span aria-hidden="true">‹</span>
+    </button>
+    <button
+      type="button"
+      class="slide-arrow slide-arrow-next"
+      (click)="nextSlide()"
+      [attr.aria-label]="'Következő kép' | translate"
+    >
+      <span aria-hidden="true">›</span>
+    </button>
     <div class="hero-controls">
-      <div class="slide-navigation">
-        <button
-          type="button"
-          class="round-control"
-          (click)="previousSlide()"
-          [attr.aria-label]="'Előző kép' | translate"
-        >
-          ←
-        </button>
-        <span class="slide-count"
-          ><strong>0{{ currentIndex() + 1 }}</strong> / 0{{ slides.length }}</span
-        >
-        <button
-          type="button"
-          class="round-control"
-          (click)="nextSlide()"
-          [attr.aria-label]="'Következő kép' | translate"
-        >
-          →
-        </button>
-      </div>
+      <span class="slide-count"
+        ><strong>0{{ currentIndex() + 1 }}</strong> / 0{{ slides.length }}</span
+      >
       <div class="slide-dots" [attr.aria-label]="'Kép kiválasztása' | translate">
         @for (slide of slides; track slide.image; let i = $index) {
           <button
@@ -83,28 +81,6 @@
           ></button>
         }
       </div>
-      <button
-        type="button"
-        class="rotation-control"
-        (click)="toggleRotation()"
-        [disabled]="reducedMotion()"
-        [attr.aria-label]="
-          (paused() ? 'Automatikus váltás indítása' : 'Automatikus váltás szüneteltetése')
-            | translate
-        "
-        [title]="
-          (reducedMotion()
-            ? 'A rendszerbeállítás szerint az automatikus váltás kikapcsolva.'
-            : 'Automatikus képváltás'
-          ) | translate
-        "
-        [attr.aria-pressed]="paused() || reducedMotion()"
-      >
-        <span aria-hidden="true">{{ paused() || reducedMotion() ? '▶' : 'Ⅱ' }}</span>
-        <span class="rotation-label">{{
-          (paused() || reducedMotion() ? 'Indítás' : 'Szünet') | translate
-        }}</span>
-      </button>
     </div>
   </section>
 

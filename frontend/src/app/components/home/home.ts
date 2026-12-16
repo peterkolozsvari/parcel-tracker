@@ -20,7 +20,6 @@ export class Home {
   );
   readonly reducedMotion = signal(this.motionPreference?.matches ?? false);
   readonly currentIndex = signal(0);
-  readonly paused = signal(false);
   readonly hovered = signal(false);
   readonly focused = signal(false);
   readonly pageHidden = signal(this.document.hidden);
@@ -55,7 +54,6 @@ export class Home {
   readonly activeSlide = computed(() => this.slides[this.currentIndex()]);
   readonly isPlaying = computed(
     () =>
-      !this.paused() &&
       !this.hovered() &&
       !this.focused() &&
       !this.pageHidden() &&
@@ -84,7 +82,6 @@ export class Home {
 
   selectSlide(index: number): void {
     if (!Number.isInteger(index) || index < 0 || index >= this.slides.length) return;
-    this.paused.set(true);
     this.currentIndex.set(index);
   }
   nextSlide(): void {
@@ -92,9 +89,6 @@ export class Home {
   }
   previousSlide(): void {
     this.selectSlide((this.currentIndex() + this.slides.length - 1) % this.slides.length);
-  }
-  toggleRotation(): void {
-    this.paused.update((value) => !value);
   }
   handleFocusOut(event: FocusEvent): void {
     if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
