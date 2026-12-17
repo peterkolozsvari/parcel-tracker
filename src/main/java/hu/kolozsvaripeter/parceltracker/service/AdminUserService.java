@@ -25,14 +25,12 @@ public class AdminUserService {
     @Transactional(readOnly = true)
     public Page<AdminUserDto> getUsers(Role role, Boolean active, Pageable pageable, String email) {
         requireAdmin(email);
-        // Fixed, deterministic order and bounded page size for the management list.
         Pageable bounded = PageRequest.of(pageable.getPageNumber(), Math.min(pageable.getPageSize(), 100),
                 Sort.by("fullName", "id"));
         return users.findByAccessFilters(role, active, bounded).map(this::toDto);
     }
 
     public AdminUserDto updateAccess(Long id, UpdateUserAccessDto command, String email) {
-        // Keep the administrator check and target update consistent with concurrent promotions.
         users.lockUsersByRole(Role.ADMIN);
         requireAdmin(email);
         User target = users.findByIdForUpdate(id)
