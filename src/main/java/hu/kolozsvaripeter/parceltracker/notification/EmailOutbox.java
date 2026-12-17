@@ -13,7 +13,6 @@ public class EmailOutbox {
 
     public EmailOutbox(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    // The notification and the business operation must commit or roll back together.
     @Transactional(propagation = Propagation.MANDATORY)
     public void enqueue(String recipient, String subject, String body) {
         jdbc.update("INSERT INTO email_outbox (recipient, subject, body) VALUES (?, ?, ?)", recipient, subject, body);
