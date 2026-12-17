@@ -13,7 +13,6 @@ public class EmailScheduler {
     @Scheduled(fixedDelayString = "${app.notifications.poll-delay-ms:10000}", initialDelayString = "${app.notifications.poll-delay-ms:10000}")
     public void deliverPendingEmails() {
         for (int i = 0; i < 10 && dispatcher.dispatchNext(); i++) {
-            // Process a small batch, releasing the database transaction after each message.
         }
     }
 }
