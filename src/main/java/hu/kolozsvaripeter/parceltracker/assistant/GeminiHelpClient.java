@@ -12,7 +12,6 @@ import java.util.regex.Pattern;
 import static hu.kolozsvaripeter.parceltracker.assistant.AssistantReply.*;
 import static hu.kolozsvaripeter.parceltracker.assistant.AssistantProviderException.Failure.*;
 
-/** Sends user-written conversation and public help text only; never reads application records or tools. */
 @Component
 public class GeminiHelpClient {
     static final URI ENDPOINT = URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
@@ -62,7 +61,6 @@ public class GeminiHelpClient {
         } catch (AssistantProviderException exception) {
             throw exception;
         } catch (Exception exception) {
-            // Jackson exceptions can include response fragments. Do not retain them as causes.
             throw new AssistantProviderException(INVALID_RESPONSE, 200);
         }
     }
