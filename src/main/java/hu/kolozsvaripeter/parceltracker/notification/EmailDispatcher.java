@@ -23,7 +23,6 @@ public class EmailDispatcher {
         this.properties = properties;
     }
 
-    // One bounded SMTP attempt per transaction. The lock prevents concurrent workers sending the same row.
     @Transactional
     public boolean dispatchNext() {
         var pending = outbox.lockNext();
@@ -39,7 +38,6 @@ public class EmailDispatcher {
             sender.send(message);
         } catch (MailException | MessagingException exception) {
             outbox.markFailure(email);
-            // Do not log addresses, message bodies, SMTP credentials or server responses.
             log.warn("Email notification {} failed, attempt {}/{} ({})", email.id(), email.attempts() + 1,
                     EmailOutbox.MAX_ATTEMPTS, exception.getClass().getSimpleName());
             return true;
