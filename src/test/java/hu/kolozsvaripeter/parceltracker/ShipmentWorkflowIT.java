@@ -22,7 +22,6 @@ import java.time.Duration;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Real HTTP, cookies, Spring Security, JPA and Flyway against an isolated PostgreSQL schema. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"app.notifications.enabled=false"})
 class ShipmentWorkflowIT {
     static final String URL = System.getenv().getOrDefault("POSTGRES_TEST_URL", "jdbc:postgresql://localhost:55432/parcel_tracker_test");
@@ -303,7 +302,6 @@ class ShipmentWorkflowIT {
             new java.math.BigDecimal("-1"),"Rejected by database constraint",false);
         var command=new hu.kolozsvaripeter.parceltracker.dto.incoming.CreateShipmentDto(
             sender.getId(),address,"Rollback receiver",address,List.of(parcel));
-        // Deliberately bypass controller validation to test the real database transaction boundary.
         assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
             () -> shipments.createShipment(command,sender.getEmail()));
         for(String table:List.of("shipments","addresses","parcels","tracking_events")) {
