@@ -1,0 +1,80 @@
+<main class="container information-page">
+  <a class="back-link" routerLink="/home">← {{ 'Vissza a főoldalra' | translate }}</a>
+  @switch (page()) {
+    @case ('contact') {
+      <header class="page-heading">
+        <p class="eyebrow">PARCELTRACKER</p>
+        <h1>{{ 'Kapcsolat' | translate }}</h1>
+        <p>{{ 'Kérdésed van? Írj nekünk.' | translate }}</p>
+      </header>
+      <section
+        class="information-card contact-card"
+        [attr.aria-label]="'Emailes kapcsolat' | translate"
+      >
+        <div class="contact-symbol" aria-hidden="true">&#64;</div>
+        <div>
+          <h2>{{ 'Email-cím' | translate }}</h2>
+          <a class="email-address" href="mailto:info@parceltracker.hu">info@parceltracker.hu</a>
+          <p>{{ 'Az email-címre kattintva megnyílik a levelezőprogramod.' | translate }}</p>
+        </div>
+      </section>
+      <aside class="help-note">
+        <h2>{{ 'Előbb körülnéznél?' | translate }}</h2>
+        <p>{{ 'A leggyakoribb kérdésekre összegyűjtöttük a válaszokat.' | translate }}</p>
+        <a routerLink="/faq"
+          >{{ 'Gyakori kérdések' | translate }} <span aria-hidden="true">→</span></a
+        >
+      </aside>
+    }
+    @case ('faq') {
+      <header class="page-heading">
+        <p class="eyebrow">PARCELTRACKER</p>
+        <h1>{{ 'Gyakori kérdések' | translate }}</h1>
+        <p>{{ 'Hasznos tudnivalók a csomagfeladáshoz.' | translate }}</p>
+      </header>
+      <div class="faq-list">
+        @for (item of questions; track item.question) {
+          <details class="information-card">
+            <summary>{{ item.question | translate }}</summary>
+            <p>{{ item.answer | translate }}</p>
+          </details>
+        }
+      </div>
+      <aside class="help-note">
+        <h2>{{ 'Nem találtad meg a választ?' | translate }}</h2>
+        <a routerLink="/contact"
+          >{{ 'Vedd fel velünk a kapcsolatot' | translate }} <span aria-hidden="true">→</span></a
+        >
+      </aside>
+    }
+    @case ('about') {
+      <header class="page-heading">
+        <p class="eyebrow">PARCELTRACKER</p>
+        <h1>{{ 'A projektről' | translate }}</h1>
+        <p>{{ 'A csomagfeladástól az állapotok követéséig.' | translate }}</p>
+      </header>
+      <section class="information-card about-card">
+        <h2>{{ 'Mi az a ParcelTracker?' | translate }}</h2>
+        <p>
+          {{
+            'A ParcelTracker egy tanulási és portfólióprojekt, amely a csomagfeladás és -követés folyamatát mutatja be.'
+              | translate
+          }}
+        </p>
+        <p>
+          {{
+            'Az ügyfelek küldeményeket rögzíthetnek és követhetik az állapotukat. Az adminisztrátorok futárt rendelhetnek a csomagokhoz, a futárok pedig frissíthetik a hozzájuk rendelt küldemények állapotát.'
+              | translate
+          }}
+        </p>
+        <a
+          class="project-link"
+          href="https://github.com/peterkolozsvari/parcel-tracker"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ 'Forráskód a GitHubon' | translate }} <span aria-hidden="true">↗</span></a
+        >
+      </section>
+    }
+  }
+</main>

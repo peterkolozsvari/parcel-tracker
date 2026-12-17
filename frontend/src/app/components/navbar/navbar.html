@@ -1,0 +1,164 @@
+<header class="site-header">
+  <nav class="container navbar-content" [attr.aria-label]="'Fő navigáció' | translate">
+    <a class="brand" routerLink="/home">
+      <img class="brand-icon" src="/logo.png" alt="">
+      <span class="brand-name">Parcel<span>Tracker</span></span>
+    </a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      [attr.aria-label]="'Navigációs menü' | translate"
+      aria-controls="navbar-menu"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div
+      id="navbar-menu"
+      class="navbar-menu"
+      [class.is-open]="menuOpen()"
+    >
+      <a
+        class="nav-link"
+        routerLink="/shipments/new"
+        routerLinkActive="is-active"
+      >
+        {{ 'Csomagfeladás' | translate }}
+      </a>
+
+      <a class="nav-link" routerLink="/tracking" routerLinkActive="is-active">{{ 'Csomagkövetés' | translate }}</a>
+
+      <div class="navbar-actions">
+        <button type="button" class="theme-button"
+                [attr.aria-pressed]="themeService.isDark()"
+                [attr.aria-label]="(themeService.isDark() ? 'Világos mód bekapcsolása' : 'Sötét mód bekapcsolása') | translate"
+                [title]="(themeService.isDark() ? 'Világos mód bekapcsolása' : 'Sötét mód bekapcsolása') | translate"
+                (click)="themeService.toggle()">
+          @if (themeService.isDark()) {
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/>
+            </svg>
+          }
+        </button>
+        <div class="language-switch" role="group" [attr.aria-label]="'Nyelvválasztás' | translate">
+          <button
+            type="button"
+            class="language-button"
+            [class.is-selected]="language() === 'hu'"
+            [attr.aria-pressed]="language() === 'hu'"
+            (click)="changeLanguage('hu')"
+          >
+            HU
+          </button>
+
+          <button
+            type="button"
+            class="language-button"
+            [class.is-selected]="language() === 'en'"
+            [attr.aria-pressed]="language() === 'en'"
+            (click)="changeLanguage('en')"
+          >
+            EN
+          </button>
+        </div>
+
+        @if (authService.sessionChecked()) {
+          @if (authService.currentUser(); as user) {
+            <div class="profile-menu">
+              <button
+                #profileToggle
+                type="button"
+                class="profile-button"
+                [attr.aria-label]="'Profilmenü' | translate"
+                aria-controls="profile-dropdown"
+                [attr.aria-expanded]="profileMenuOpen()"
+                [title]="user.fullName"
+                (click)="toggleProfileMenu()"
+              >
+                <svg
+                  width="44"
+                  height="44"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="24" cy="24" r="23" fill="currentColor" opacity="0.12"/>
+                  <circle cx="24" cy="18" r="7" fill="currentColor"/>
+                  <path
+                    d="M11 38C11 30.8 16.8 27 24 27S37 30.8 37 38"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+
+              @if (profileMenuOpen()) {
+                <div
+                  id="profile-dropdown"
+                  class="profile-dropdown"
+                  (keydown.escape)="closeProfileMenu(); profileToggle.focus()"
+                >
+                  <div class="profile-dropdown-header">
+                    {{ user.fullName }}
+                  </div>
+
+                  <button
+                    type="button"
+                    class="profile-menu-item"
+                    (click)="closeProfileMenu()"
+                    routerLink="/my-profile"
+                  >
+                    {{ 'Profilom' | translate }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="profile-menu-item"
+                    routerLink="/my-shipments"
+                    (click)="closeProfileMenu(); menuOpen.set(false)">
+                    {{ 'Küldeményeim' | translate }}
+                  </button>
+
+                  @if (user.role === 'ADMIN') {
+                    <button type="button" class="profile-menu-item" routerLink="/admin/users"
+                            (click)="closeProfileMenu(); menuOpen.set(false)">{{ 'Felhasználókezelés' | translate }}</button>
+                    <button type="button" class="profile-menu-item" routerLink="/admin/shipments"
+                            (click)="closeProfileMenu(); menuOpen.set(false)">{{ 'Küldeménykezelés' | translate }}</button>
+                  }
+                  @if (user.role === 'COURIER') {
+                    <button type="button" class="profile-menu-item" routerLink="/courier/shipments"
+                            (click)="closeProfileMenu(); menuOpen.set(false)">{{ 'Futárfeladatok' | translate }}</button>
+                  }
+
+                  <div class="profile-menu-divider"></div>
+
+                  <button
+                    type="button"
+                    class="profile-menu-item logout-item"
+                    (click)="logout()"
+                  >
+                    {{ 'Kijelentkezés' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <a class="login-link" routerLink="/login">
+              {{ (language() === 'hu' ? 'Bejelentkezés' : 'Sign in') | translate }}
+            </a>
+          }
+        }
+      </div>
+    </div>
+  </nav>
+</header>
+

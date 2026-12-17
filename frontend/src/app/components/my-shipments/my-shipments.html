@@ -1,0 +1,89 @@
+<main class="container py-5">
+  <div class="page-heading">
+    <div>
+      <h1>{{ 'Küldeményeim' | translate }}</h1>
+      <p class="page-description">{{ 'Az általad feladott küldemények, a legújabbal kezdve.' | translate }}</p>
+    </div>
+    <a class="action-link" routerLink="/shipments/new">{{ 'Új küldemény feladása' | translate }}</a>
+  </div>
+
+  <section class="shipments-panel" [attr.aria-label]="'Saját küldemények' | translate" [attr.aria-busy]="loading()">
+    <div class="list-toolbar">
+      <div class="status-filter">
+        <label for="shipment-status">{{ 'Státusz' | translate }}</label>
+        <select id="shipment-status" class="form-select" [value]="selectedStatus()"
+                (change)="changeStatus($event)">
+          <option value="">{{ 'Összes státusz' | translate }}</option>
+          @for (option of statusOptions; track option[0]) {
+            <option [value]="option[0]">{{ (option[1]) | translate }}</option>
+          }
+        </select>
+      </div>
+      @if (!loading() && !errorMessage() && shipments(); as page) {
+        <p class="result-count">{{ 'Összesen' | translate }} {{ page.totalElements }} {{ 'küldemény' | translate }}</p>
+      }
+    </div>
+
+    @if (loading()) {
+      <p class="list-message" role="status">{{ 'Küldemények betöltése…' | translate }}</p>
+    } @else if (errorMessage()) {
+      <div class="list-message">
+        <p class="error-message" role="alert">{{ (errorMessage()) | translate }}</p>
+        <button type="button" class="secondary-button" (click)="loadShipments()">{{ 'Újrapróbálás' | translate }}</button>
+      </div>
+    } @else if (shipments(); as page) {
+      @if (page.content.length === 0) {
+        <div class="list-message" role="status">
+          @if (selectedStatus()) {
+            <h2>{{ 'Nincs ilyen státuszú küldeményed.' | translate }}</h2>
+            <p>{{ 'Válassz másik státuszt, vagy az összes státusz megjelenítését.' | translate }}</p>
+          } @else {
+            <h2>{{ 'Még nincs feladott küldeményed.' | translate }}</h2>
+            <p>{{ 'Az első csomagod feladása után itt fog megjelenni.' | translate }}</p>
+            <a class="action-link" routerLink="/shipments/new">{{ 'Küldemény feladása' | translate }}</a>
+          }
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <caption class="visually-hidden">{{ 'Saját küldemények listája' | translate }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'Követési szám' | translate }}</th>
+                <th scope="col">{{ 'Címzett' | translate }}</th>
+                <th scope="col">{{ 'Státusz' | translate }}</th>
+                <th scope="col">{{ 'Feladás ideje' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (shipment of page.content; track shipment.id) {
+                <tr>
+                  <td class="tracking-number" [attr.data-label]="'Követési szám' | translate">
+                    <a [routerLink]="['/shipments', shipment.id]">{{ shipment.trackingNumber }}</a>
+                  </td>
+                  <td [attr.data-label]="'Címzett' | translate">{{ shipment.receiverName }}</td>
+                  <td [attr.data-label]="'Státusz' | translate">
+                    <span class="status-badge" [attr.data-status]="shipment.status">
+                      {{ (statusLabels[shipment.status]) | translate }}
+                    </span>
+                  </td>
+                  <td [attr.data-label]="'Feladás ideje' | translate">{{ shipment.createdAt | date:'yyyy.MM.dd. HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (page.totalPages > 1) {
+        <nav class="pagination-bar" [attr.aria-label]="'Küldemények lapozása' | translate">
+          <button type="button" class="secondary-button" [disabled]="page.number === 0"
+                  (click)="loadShipments(page.number - 1)">{{ 'Előző' | translate }}</button>
+          <span aria-live="polite">{{ page.number + 1 }} / {{ page.totalPages }} {{ 'oldal' | translate }}</span>
+          <button type="button" class="secondary-button" [disabled]="page.number + 1 >= page.totalPages"
+                  (click)="loadShipments(page.number + 1)">{{ 'Következő' | translate }}</button>
+        </nav>
+      }
+    }
+  </section>
+</main>

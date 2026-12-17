@@ -1,0 +1,38 @@
+<footer class="site-footer">
+  <div class="container footer-main">
+    <div class="footer-brand">
+      <a routerLink="/home" class="brand" aria-label="ParcelTracker">
+        Parcel<span>Tracker</span><span class="brand-dot" aria-hidden="true"></span>
+      </a>
+      <p>{{ 'Csomagjaid útja, egy helyen.' | translate }}</p>
+      <a class="contact-link" href="mailto:info@parceltracker.hu">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="3" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+        info@parceltracker.hu
+      </a>
+    </div>
+    <nav [attr.aria-label]="'Küldemények a láblécben' | translate">
+      <h2>{{ 'Küldemények' | translate }}</h2>
+      <a routerLink="/shipments/new">{{ 'Csomagfeladás' | translate }}</a>
+      <a routerLink="/my-shipments">{{ 'Küldeményeim' | translate }}</a>
+    </nav>
+    <nav [attr.aria-label]="'Információk a láblécben' | translate">
+      <h2>{{ 'Információk' | translate }}</h2>
+      <a routerLink="/contact">{{ 'Kapcsolat' | translate }}</a>
+      <a routerLink="/faq">{{ 'Gyakori kérdések' | translate }}</a>
+      <a routerLink="/about">{{ 'A projektről' | translate }}</a>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {{ year }} ParcelTracker</span>
+    <span>{{ 'Egyszerű feladás. Átlátható követés.' | translate }}</span>
+  </div>
+</footer>

@@ -1,0 +1,132 @@
+<button
+  #launcher
+  class="assistant-launcher"
+  type="button"
+  (click)="toggle()"
+  [attr.aria-expanded]="open()"
+  aria-controls="assistant-panel"
+>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2v-9A8.5 8.5 0 1 1 20 11.5Z" />
+    <path d="M7 10h8M7 14h5" />
+  </svg>
+  {{ 'Segítség' | translate }}
+</button>
+@if (open()) {
+  <section
+    id="assistant-panel"
+    class="assistant-panel"
+    role="dialog"
+    aria-labelledby="assistant-title"
+    [attr.aria-busy]="loading()"
+  >
+    <header class="assistant-header">
+      <div>
+        <p>PARCELTRACKER</p>
+        <h2 id="assistant-title">{{ 'Súgóasszisztens' | translate }}</h2>
+      </div>
+      <button
+        class="close-button"
+        type="button"
+        (click)="close()"
+        [attr.aria-label]="'Asszisztens bezárása' | translate"
+      >
+        ×
+      </button>
+    </header>
+    <div class="assistant-content">
+      <p class="introduction">
+        {{
+          'Segítek eligazodni az alkalmazásban. Kérdezz a használatáról, és megmutatom, merre indulj.'
+            | translate
+        }}
+      </p>
+      <p class="scope-note">
+        {{
+          'AI módban a kérdésedet és az itt látható rövid előzményt a Google Gemini dolgozza fel. Ne adj meg személyes adatot.'
+            | translate
+        }}
+      </p>
+      <div class="suggestions" [attr.aria-label]="'Javasolt kérdések' | translate">
+        @for (suggestion of suggestions; track suggestion) {
+          <button type="button" (click)="suggest(suggestion)" [disabled]="loading()">
+            {{ suggestion | translate }}
+          </button>
+        }
+      </div>
+      <button class="new-conversation" type="button" (click)="newConversation()">
+        {{ 'Új beszélgetés' | translate }}
+      </button>
+      <div class="conversation-history">
+        @for (turn of previousTurns(); track $index) {
+          <p [class.user-message]="turn.role === 'USER'">{{ turn.text }}</p>
+        }
+        @if (askedQuestion()) {
+          <p class="user-message">{{ askedQuestion() }}</p>
+        }
+      </div>
+      <div class="answer-region" aria-live="polite" aria-atomic="true">
+        @if (loading()) {
+          <p class="loading-message" role="status">
+            {{ 'Keresem a megfelelő útmutatót…' | translate }}
+          </p>
+        }
+        @if (reply(); as response) {
+          <div class="assistant-answer">
+            <span class="answer-source">{{
+              (response.source === 'AI' ? 'AI-segítség' : 'GYIK-alapú segítség') | translate
+            }}</span>
+            @if (response.notice) {
+              <p class="mode-notice">{{ response.notice }}</p>
+            }
+            <p>{{ response.answer }}</p>
+            <nav class="answer-links" [attr.aria-label]="'Kapcsolódó oldalak' | translate">
+              @for (link of response.links; track link.path) {
+                <a [routerLink]="link.path" (click)="close()"
+                  >{{ link.label }} <span aria-hidden="true">→</span></a
+                >
+              }
+            </nav>
+          </div>
+        }
+        @if (error()) {
+          <div class="assistant-error" role="alert">
+            <p>
+              {{
+                'Most nem tudtam válaszolni. Nézd meg a gyakori kérdéseket, vagy próbáld újra.'
+                  | translate
+              }}
+            </p>
+            <a routerLink="/faq" (click)="close()">{{ 'Gyakori kérdések' | translate }} →</a>
+          </div>
+        }
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label for="assistant-question">{{ 'Miben segíthetek?' | translate }}</label>
+        <textarea
+          #questionInput
+          id="assistant-question"
+          rows="3"
+          maxlength="400"
+          formControlName="question"
+          [readOnly]="loading()"
+          [placeholder]="'Például: hol találom a küldeményeimet?' | translate"
+          [attr.aria-invalid]="question.touched && question.invalid"
+          aria-describedby="assistant-question-help"
+        ></textarea>
+        <div class="form-bottom">
+          <span id="assistant-question-help">{{ question.value.length }} / 400</span
+          ><button class="submit-button" type="submit" [disabled]="loading()">
+            {{ (loading() ? 'Keresés…' : 'Kérdezés') | translate }}
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+        @if (question.touched && question.invalid) {
+          <p class="validation-error" role="alert">
+            {{ 'Írj egy kérdést, legfeljebb 400 karakterrel.' | translate }}
+          </p>
+        }
+      </form>
+    </div>
+  </section>
+}
