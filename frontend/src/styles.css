@@ -51,7 +51,6 @@ body {
   --auth-field-solid: #25414b;
   --auth-button-bg: linear-gradient(135deg, #006b6d 0%, #00787c 100%);
 
-  /* Bootstrap cards, tables, inputs and alerts follow the same palette. */
   --bs-body-bg: var(--page-bg);
   --bs-body-color: var(--text-primary);
   --bs-secondary-color: var(--text-muted);
