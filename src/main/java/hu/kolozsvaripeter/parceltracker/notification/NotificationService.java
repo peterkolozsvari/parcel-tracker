@@ -64,7 +64,6 @@ public class NotificationService {
                 """.formatted(fullName, trackingNumber, command.receiverName(), address(command.pickupAddress()),
                 address(command.deliveryAddress()), command.parcels().size(), parcels,
                 properties.frontendLink("/tracking/" + trackingNumber));
-        // Only the authenticated sender receives the confirmation.
         outbox.enqueue(email, "Küldeményedet rögzítettük – ParcelTracker", body);
     }
 
