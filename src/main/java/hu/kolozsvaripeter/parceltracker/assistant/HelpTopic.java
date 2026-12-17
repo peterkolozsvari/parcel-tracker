@@ -4,7 +4,6 @@ import java.text.Normalizer;
 import java.util.*;
 import static hu.kolozsvaripeter.parceltracker.assistant.AssistantReply.*;
 
-/** Curated public help only. Never include entities, user records or shipment identifiers. */
 public enum HelpTopic {
     REGISTER("/registration", "Regisztráció", "Registration",
         "A Regisztráció oldalon a neved, email-címed és jelszavad megadásával hozhatsz létre fiókot. Ezután a Bejelentkezés oldalon tudsz belépni.",
