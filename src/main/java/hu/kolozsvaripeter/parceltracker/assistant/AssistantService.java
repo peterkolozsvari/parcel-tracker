@@ -19,7 +19,6 @@ public class AssistantService {
         return ask(question, language, sessionId, List.of());
     }
     public AssistantReply ask(String question, Language language, String sessionId, List<AssistantTurn> history) {
-        // Keyword matching is only the offline fallback. It must never gate real AI requests.
         var hints = HelpTopic.hints(question);
         var greeting = HelpTopic.greeting(question, language);
         var fallback = greeting != null ? greeting : (hints.isEmpty() ? HelpTopic.GENERAL : hints.getFirst()).reply(language, Source.FAQ);
