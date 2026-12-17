@@ -5,7 +5,6 @@ import java.time.*;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Bounded per-process budget. A fresh browser session cannot bypass the global daily limit. */
 @Component
 public class AssistantBudget {
     private final AssistantProperties properties;
